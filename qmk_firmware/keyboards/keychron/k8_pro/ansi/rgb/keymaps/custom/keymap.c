@@ -103,6 +103,17 @@ void housekeeping_task_user(void) {
     }
 }
 
+/* Mirror current_bt_host to whatever host the BT radio actually transitions to.
+   process_record_user also sets it on key press, but the radio can briefly land
+   on a different host during a switch (intermediate disconnect/reconnect), so
+   tracking the BT events keeps current_bt_host in sync with reality. */
+static inline void track_bt_host(uint8_t host_idx) {
+    if (host_idx >= 1 && host_idx <= 3) current_bt_host = host_idx;
+}
+void bluetooth_enter_reconnecting_kb(uint8_t host_idx) { track_bt_host(host_idx); }
+void bluetooth_enter_connected_kb(uint8_t host_idx)    { track_bt_host(host_idx); }
+void bluetooth_enter_discoverable_kb(uint8_t host_idx) { track_bt_host(host_idx); }
+
 #    ifdef RGB_MATRIX_ENABLE
 /* Override for the weak default in keychron/bluetooth/indicator.c. Picks the
    on-phase color of the BT host blink (pair/connect/reconnect). */
